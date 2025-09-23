@@ -9,3 +9,6 @@ python manage.py collectstatic --noinput
 
 # run migrations (optional here; see notes)
 python manage.py migrate --noinput
+
+# Creates a superuser in Postgres.
+python manage.py createsuperuser --noinput || true
