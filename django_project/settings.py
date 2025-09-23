@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
-from environs import Env # Import Env from environs
+from environs import Env  # Import Env from environs
 
 env = Env()
 env.read_env()
@@ -24,12 +24,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-w$fgb7^7bm^#r%s&xq(pe7=^rn60d!c1o+ya#ohn@9$a(6=npf"
+SECRET_KEY = env.str("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+DEBUG = env.bool("DEBUG", default=False)
+ALLOWED_HOSTS = [".onrender.com", "localhost", "127.0.0.1"]
 
 
 # Application definition
@@ -40,6 +39,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    "whitenoise.runserver_nostatic", # whitenoise app
     "django.contrib.staticfiles",
     "django.contrib.sites",  # Required by allauth to manage different domains(if used)
     # 3rd party apps
@@ -51,7 +51,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount",  # Enables social login (optional)
     "dj_rest_auth",
     "dj_rest_auth.registration",  # Adds registration endpoint
-    "drf_spectacular", # package for genarating OpenAPI 3 schema for Django REst framework
+    "drf_spectacular",  # package for genarating OpenAPI 3 schema for Django REst framework
     # Local apps
     "accounts.apps.AccountsConfig",
     "posts.apps.PostsConfig",
@@ -64,16 +64,17 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.TokenAuthentication",
     ],
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema", # register drf_spectacular within rest_framework
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",  # register drf_spectacular within rest_framework
 }
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware", # whitenoise middleware
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "allauth.account.middleware.AccountMiddleware", # Add middleware for django_allauth to work
+    "allauth.account.middleware.AccountMiddleware",  # Add middleware for django_allauth to work
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -104,10 +105,7 @@ WSGI_APPLICATION = "django_project.wsgi.application"
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": env.dj_db_url("DATABASE_URL")
 }
 
 
@@ -146,6 +144,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 STATIC_URL = "static/"
+
+STATICFILES_DIRS = [BASE_DIR / "static"] # whitenoise static 
+STATIC_ROOT = BASE_DIR / "staticfiles" # whitenoise static
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage" # whitenoise static
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
