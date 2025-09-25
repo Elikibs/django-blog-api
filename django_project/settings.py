@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 
 from pathlib import Path
 from environs import Env  # Import Env from environs
+from datetime import timedelta
 
 env = Env()
 env.read_env()
@@ -46,6 +47,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     "rest_framework.authtoken",
+    "rest_framework_simplejwt.token_blacklist", # enable refresh token blacklisting
     "allauth",  # Core allauth app
     "allauth.account",  # Handles email/password login
     "allauth.socialaccount",  # Enables social login (optional)
@@ -61,8 +63,9 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
-        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication", # Browsable API convenience
+        "rest_framework_simplejwt.authentication.JWTAuthentication", # API clients use Bearer <access>
+        # "rest_framework.authentication.TokenAuthentication", # Default Token Authentication that comes with rest_framework
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",  # register drf_spectacular within rest_framework
 }
@@ -172,4 +175,13 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "A sample blog to learn about DRF",
     "VERSION": "1.0.0",
     # OTHER SETTINGS
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ROTATE_REFRESH_TOKENS" : True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "ALGORITHM": "HS256", # Switch to RS256 in production if you manage key pairs
+    "AUTH_HEADER_TYPES": ("Bearer",), # Authorization: Bearer <token>
 }

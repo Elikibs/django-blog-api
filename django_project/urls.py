@@ -17,6 +17,13 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,  # POST -> {"username", "password"} => returns {"access", "refresh"}
+    TokenRefreshView,  # POST -> {"refresh"} => {"access"}
+    TokenVerifyView,  # POST -> {"token"} => 200 if valid
+)
+from posts.views import JWTLogoutView
+
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -26,13 +33,21 @@ from drf_spectacular.views import (
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include("posts.urls")),
-    path("api-auth/", include("rest_framework.urls")),  # For monolithic log in logic
     path(
-        "api/v1/dj-rest-auth/", include("dj_rest_auth.urls")
-    ),  # For Login/logut/password rest endpoints logic
-    path(
-        "api/v1/dj-rest-auth/registration/", include("dj_rest_auth.registration.urls")
-    ),  # User registration/signup endpoint
+        "api-auth/", include("rest_framework.urls")
+    ),  # For monolithic log in logic (Browsable API login - SessionAuth - still available)
+    # JWT logic
+    path("api/v1/auth/token/", TokenObtainPairView.as_view(), name="jwt_obtain"),
+    path("api/v1/auth/token/refresh/", TokenRefreshView.as_view(), name="jwt_refresh"),
+    path("api/v1/auth/token/verify/", TokenVerifyView.as_view(), name="jwt_verify"),
+    path("api/v1/auth/logout/", JWTLogoutView.as_view(), name="jwt_logout"),
+    # # Default rest token based auth
+    # path(
+    #     "api/v1/dj-rest-auth/", include("dj_rest_auth.urls")
+    # ),  # For Login/logut/password rest endpoints logic
+    # path(
+    #     "api/v1/dj-rest-auth/registration/", include("dj_rest_auth.registration.urls")
+    # ),  # User registration/signup endpoint
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),  # Schema file url
     path(
         "api/schema/redoc/",
